@@ -1,0 +1,17 @@
+# Local-only planning & backlog reference files
+docs/product/ISSUES_AND_PRS.md
+docs/product/issues/
+docs/product/FEATURE_ROADMAP_MAP.md
+docs/product/MILESTONES_AND_RELEASES.md
+
+# OS / Editor / Build artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.env
+.env.*
+!.env.example
+bin/
+dist/
+coverage.out

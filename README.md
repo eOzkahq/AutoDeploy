@@ -18,10 +18,10 @@
 <p align="center">
   <a href="#why-autodeploy">Why AutoDeploy</a> |
   <a href="#architecture-overview">Architecture</a> |
-  <a href="#8-phase-engineering-roadmap-350-specifications">Roadmap (350 Issues)</a> |
-  <a href="docs/product/FEATURE_ROADMAP_MAP.md">Feature Matrix</a> |
-  <a href="docs/product/MILESTONES_AND_RELEASES.md">Milestones & Releases</a> |
-  <a href="docs/product/ISSUES_AND_PRS.md">Issue & PR Backlog</a>
+  <a href="#8-phase-engineering-roadmap">Roadmap</a> |
+  <a href="docs/product/PDD.md">Master PDD</a> |
+  <a href="https://github.com/eOzkahq/AutoDeploy/milestones">Milestones</a> |
+  <a href="https://github.com/eOzkahq/AutoDeploy/issues">Issues</a>
 </p>
 
 ---
@@ -85,35 +85,35 @@ flowchart TB
 
 ---
 
-## 8-Phase Engineering Roadmap (350 Specifications)
+## 8-Phase Engineering Roadmap
 
 ```mermaid
 flowchart LR
-    P0["P0: Foundation (38)"] --> P1["P1: Core Engine (42)"]
-    P1 --> P2["P2: Hosting & UI (54)"]
-    P2 --> P3["P3: CI/CD, CLI & MCP (46)"]
-    P3 --> P4["P4: Multi-Server (36)"]
-    P4 --> P5["P5: DBs & Backups (48)"]
-    P5 --> P6["P6: Orchestration (36)"]
-    P6 --> P7["P7: Maturity & GSoC (50)"]
+    P0["P0: Foundation"] --> P1["P1: Core Engine"]
+    P1 --> P2["P2: Hosting & UI"]
+    P2 --> P3["P3: CI/CD, CLI & MCP"]
+    P3 --> P4["P4: Multi-Server"]
+    P4 --> P5["P5: DBs & Backups"]
+    P5 --> P6["P6: Orchestration"]
+    P6 --> P7["P7: Maturity & GSoC"]
 ```
 
-| Phase | Milestone | Focus | Pairs |
-| :--- | :--- | :--- | :---: |
-| **Phase 0** | Project Foundation & Architecture | PDD v3.1, architecture, 5 ADRs, STRIDE threat model, CI, governance, GitHub Pages | [38](docs/product/issues/phase-0.md) |
-| **Phase 1** | Core Deployment Engine | Go monolith, SQLite/Postgres, SSH, BuildKit isolation, durable runner, readiness, rollback | [42](docs/product/issues/phase-1.md) |
-| **Phase 2** | Dashboard, Domains & Community | Embedded UI, Argon2id auth/RBAC, GitHub webhooks, proxy, SSL, Tunnel, logs, review site | [54](docs/product/issues/phase-2.md) |
-| **Phase 3** | Developer Tooling & CI/CD | `/api/v1` + OpenAPI, CLI, GitLab/Bitbucket, pipelines, cache, PR previews, MCP, detectors | [46](docs/product/issues/phase-3.md) |
-| **Phase 4** | Multi-Server Infrastructure | Server groups/tags, metrics, optional Go agent (mTLS), live log stream, NAT, Provider SDK | [36](docs/product/issues/phase-4.md) |
-| **Phase 5** | Database, Storage & Backups | Postgres/MySQL/Redis, volumes, S3 backups, snapshots, sleep/wake, preview DBs, homelab | [48](docs/product/issues/phase-5.md) |
-| **Phase 6** | Automation & Orchestration | Event bus, workflows, blue-green, canary, auto-recovery, scheduler, scaling, clusters, K8s | [36](docs/product/issues/phase-6.md) |
-| **Phase 7** | Observability, Ecosystem & Maturity | Error tracking, PII-redacted inspection, OTel, SSO, CVE scan, Plugin SDK, GSoC 2029, v1.0.0 | [50](docs/product/issues/phase-7.md) |
+| Phase | Milestone | Focus |
+| :--- | :--- | :--- |
+| **Phase 0** | Project Foundation & Architecture | PDD v3.1, architecture, ADRs, STRIDE threat model, CI, governance, GitHub Pages |
+| **Phase 1** | Core Deployment Engine | Go monolith, SQLite/Postgres, SSH, BuildKit isolation, durable runner, readiness, rollback |
+| **Phase 2** | Dashboard, Domains & Community | Embedded UI, Argon2id auth/RBAC, GitHub webhooks, proxy, SSL, Tunnel, logs, review site |
+| **Phase 3** | Developer Tooling & CI/CD | `/api/v1` + OpenAPI, CLI, GitLab/Bitbucket, pipelines, cache, PR previews, MCP, detectors |
+| **Phase 4** | Multi-Server Infrastructure | Server groups/tags, metrics, optional Go agent (mTLS), live log stream, NAT, Provider SDK |
+| **Phase 5** | Database, Storage & Backups | Postgres/MySQL/Redis, volumes, S3 backups, snapshots, sleep/wake, preview DBs, homelab |
+| **Phase 6** | Automation & Orchestration | Event bus, workflows, blue-green, canary, auto-recovery, scheduler, scaling, clusters, K8s |
+| **Phase 7** | Observability, Ecosystem & Maturity | Error tracking, PII-redacted inspection, OTel, SSO, CVE scan, Plugin SDK, GSoC 2029, v1.0.0 |
 
 ---
 
 ## Documentation & Governance
 
-- **Product & Planning:** [Feature-to-Roadmap Matrix](docs/product/FEATURE_ROADMAP_MAP.md) | [Milestones & Release Notes](docs/product/MILESTONES_AND_RELEASES.md) | [350 Issue & PR Pairs](docs/product/ISSUES_AND_PRS.md)
+- **Product & Architecture:** [Master PDD v3.1](docs/product/PDD.md) | [Product Vision](docs/product/PRODUCT_VISION.md) | [Roadmap](docs/product/ROADMAP.md) | [Non-Goals](docs/product/NON_GOALS.md) | [Architecture](docs/architecture/ARCHITECTURE.md)
 - **License:** Apache License 2.0 (free self-hosting, no artificial feature gates)
-- **Contributions:** Developer Certificate of Origin (`git commit -s`) required on all commits
+- **Contributions:** See [CONTRIBUTING.md](CONTRIBUTING.md) (comment on an issue to claim it first)
 - **Code Owners:** `@anveshna25`, `@Inkesk-Dozing`, `@Kush05Bhardwaj` (`.github/CODEOWNERS`)
