@@ -12,4 +12,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Signal PR event for eOzka Bot
-        run: echo "PR #${{ github.event.pull_request.number }} ready for eOzka Bot"
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: echo "PR $PR_NUMBER ready for eOzka Bot"
