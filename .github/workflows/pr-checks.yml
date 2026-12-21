@@ -15,8 +15,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check Clean Formatting (No Em Dashes / Mid Dots)
-        id: format
-        continue-on-error: true
         run: |
           python3 - << 'EOF'
           import pathlib, sys
@@ -34,52 +32,18 @@ jobs:
           EOF
 
       - name: Run Go Checks (if go.mod exists)
-        id: go_checks
-        continue-on-error: true
         run: |
           if [ -f "go.mod" ]; then
             go vet ./...
             go test ./...
           else
-            echo "skipped"
+            echo "go.mod not initialized yet; skipping Go checks."
           fi
 
       - name: Run Frontend Checks (if web/package.json exists)
-        id: web_checks
-        continue-on-error: true
         run: |
           if [ -f "web/package.json" ]; then
             cd web && npm ci && npm run build && npm test
           else
-            echo "skipped"
+            echo "web/package.json not initialized yet; skipping frontend checks."
           fi
-
-      - name: Save PR Check Summary Artifact
-        if: always()
-        run: |
-          mkdir -p pr-report-data
-          GO_STATUS="${{ steps.go_checks.outcome }}"
-          WEB_STATUS="${{ steps.web_checks.outcome }}"
-          if [ ! -f "go.mod" ]; then GO_STATUS="skipped"; fi
-          if [ ! -f "web/package.json" ]; then WEB_STATUS="skipped"; fi
-          cat << EOF > pr-report-data/summary.json
-          {
-            "pr_number": ${{ github.event.pull_request.number }},
-            "head_sha": "${{ github.event.pull_request.head.sha }}",
-            "format": "${{ steps.format.outcome }}",
-            "go_checks": "$GO_STATUS",
-            "web_checks": "$WEB_STATUS"
-          }
-          EOF
-
-      - name: Upload PR Report Data
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pr-report-data
-          path: pr-report-data/summary.json
-          retention-days: 1
-
-      - name: Fail if any required check failed
-        if: steps.format.outcome == 'failure' || steps.go_checks.outcome == 'failure' || steps.web_checks.outcome == 'failure'
-        run: exit 1
