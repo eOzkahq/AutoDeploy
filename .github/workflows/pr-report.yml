@@ -1,0 +1,81 @@
+name: PR Report Comment
+
+on:
+  workflow_run:
+    workflows: ["PR Checks"]
+    types: [completed]
+
+permissions:
+  pull-requests: write
+  actions: read
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.event == 'pull_request'
+    steps:
+      - name: Download PR Report Data
+        uses: actions/download-artifact@v4
+        with:
+          name: pr-report-data
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Post or Update PR Checks Report
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const data = JSON.parse(fs.readFileSync('summary.json', 'utf8'));
+            const prNumber = data.pr_number;
+            const shortSha = data.head_sha.slice(0, 7);
+            const runUrl = `${{ github.event.workflow_run.html_url }}`;
+
+            const icon = (s) => s === 'success' ? 'passed' : (s === 'skipped' ? 'skipped' : 'failed');
+            const allOk = data.dco === 'success' && data.format === 'success' && data.go_checks === 'success';
+            const header = allOk
+              ? '### pr-checks: all checks passed'
+              : '### pr-checks: some checks failed';
+
+            const body = [
+              '<!-- pr-checks-report -->',
+              header,
+              '',
+              `Results for commit \`${shortSha}\` ([workflow run](${runUrl})). This comment updates after every push.`,
+              '',
+              '| Check | Result |',
+              '|---|---|',
+              `| DCO Sign-off (\`git commit -s\`) | ${icon(data.dco)} |`,
+              `| Markdown Clean Format | ${icon(data.format)} |`,
+              `| Go Checks (\`go vet\` / \`go test\`) | ${icon(data.go_checks)} |`,
+              '',
+              '**Next steps**',
+              '',
+              allOk
+                ? '- Nothing to fix. A maintainer will review the pull request.'
+                : '- Fix the failing check(s) above and push a new commit.',
+              '- Make sure the PR description links the issue with `Closes #N`.',
+              '- See [CONTRIBUTING.md](https://github.com/eOzkahq/AutoDeploy/blob/main/CONTRIBUTING.md) for DCO and workflow details.'
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+            });
+            const existing = comments.find(c => c.body && c.body.includes('<!-- pr-checks-report -->'));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prNumber,
+                body,
+              });
+            }

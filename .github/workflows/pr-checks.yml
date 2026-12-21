@@ -1,0 +1,92 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check DCO Sign-off
+        id: dco
+        continue-on-error: true
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          MISSING=0
+          for sha in $(git rev-list "${BASE_SHA}..${HEAD_SHA}"); do
+            if ! git log -1 --format=%B "$sha" | grep -qE '^Signed-off-by: .+ <.+@.+>$'; then
+              echo "::error::Commit $sha is missing DCO Signed-off-by line"
+              MISSING=1
+            fi
+          done
+          if [ "$MISSING" -ne 0 ]; then
+            echo "status=failed" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          echo "status=passed" >> "$GITHUB_OUTPUT"
+
+      - name: Check Clean Formatting (No Em Dashes / Mid Dots)
+        id: format
+        continue-on-error: true
+        run: |
+          python3 - << 'EOF'
+          import pathlib, sys
+          bad = []
+          for p in pathlib.Path(".").rglob("*.md"):
+              if ".git" in p.parts:
+                  continue
+              text = p.read_text(encoding="utf-8", errors="ignore")
+              if "\u2014" in text or "\u00b7" in text:
+                  bad.append(str(p))
+          if bad:
+              print("Found em-dash or mid-dot in:", ", ".join(bad))
+              sys.exit(1)
+          print("All Markdown files clean.")
+          EOF
+
+      - name: Run Go Checks (if go.mod exists)
+        id: go_checks
+        continue-on-error: true
+        run: |
+          if [ -f "go.mod" ]; then
+            go vet ./...
+            go test ./...
+          else
+            echo "go.mod not initialized yet (Phase 1); skipping Go checks."
+          fi
+
+      - name: Save PR Check Summary Artifact
+        if: always()
+        run: |
+          mkdir -p pr-report-data
+          cat << EOF > pr-report-data/summary.json
+          {
+            "pr_number": ${{ github.event.pull_request.number }},
+            "head_sha": "${{ github.event.pull_request.head.sha }}",
+            "dco": "${{ steps.dco.outcome }}",
+            "format": "${{ steps.format.outcome }}",
+            "go_checks": "${{ steps.go_checks.outcome }}"
+          }
+          EOF
+
+      - name: Upload PR Report Data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-report-data
+          path: pr-report-data/summary.json
+          retention-days: 1
+
+      - name: Fail if any required check failed
+        if: steps.dco.outcome == 'failure' || steps.format.outcome == 'failure' || steps.go_checks.outcome == 'failure'
+        run: exit 1

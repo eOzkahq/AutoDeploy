@@ -1,0 +1,26 @@
+name: Welcome First-Time Contributors
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Welcome first-time contributor
+        uses: actions/first-interaction@v1
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          issue-message: |
+            Welcome to **AutoDeploy**, and thanks for opening your first issue!
+            Please check our [CONTRIBUTING.md](https://github.com/eOzkahq/AutoDeploy/blob/main/CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](https://github.com/eOzkahq/AutoDeploy/blob/main/CODE_OF_CONDUCT.md).
+          pr-message: |
+            Welcome to **AutoDeploy**, and thank you for your first Pull Request!
+            A maintainer (`@anveshna25`, `@Inkesk-Dozing`, or `@Kush05Bhardwaj`) will review it shortly. Please make sure all commits are signed off with DCO (`git commit -s`) and your PR links an assigned issue (`Closes #N`).
