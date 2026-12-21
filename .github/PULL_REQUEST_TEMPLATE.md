@@ -23,9 +23,8 @@ flowchart LR
 - [ ] Dual-DB / E2E integration tests verified (if applicable)
 - [ ] Documentation updated (`docs/` or `README.md`)
 
-## Open-Source & DCO Checklist
+## Open-Source Checklist
 
-- [ ] All commits signed off with DCO (`git commit -s` -> `Signed-off-by: Name <email>`)
 - [ ] PR title follows Conventional Commits (`feat(...)`, `fix(...)`, `docs(...)`, `chore(...)`, `ci(...)`, `security(...)`)
 - [ ] Branch name uses clean prefix (`feat/`, `docs/`, `chore/`, `ci/`, `security/`, `fix/`)
 - [ ] No real secrets, credentials, or private server IPs included

@@ -23,4 +23,4 @@ jobs:
             Please check our [CONTRIBUTING.md](https://github.com/eOzkahq/AutoDeploy/blob/main/CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](https://github.com/eOzkahq/AutoDeploy/blob/main/CODE_OF_CONDUCT.md).
           pr-message: |
             Welcome to **AutoDeploy**, and thank you for your first Pull Request!
-            A maintainer (`@anveshna25`, `@Inkesk-Dozing`, or `@Kush05Bhardwaj`) will review it shortly. Please make sure all commits are signed off with DCO (`git commit -s`) and your PR links an assigned issue (`Closes #N`).
+            A maintainer (`@anveshna25`, `@Inkesk-Dozing`, or `@Kush05Bhardwaj`) will review it shortly. Make sure your PR description links an assigned issue (`Closes #N` or `Fixes #N`).

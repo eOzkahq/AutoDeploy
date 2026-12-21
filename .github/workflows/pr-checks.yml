@@ -13,27 +13,6 @@ jobs:
     steps:
       - name: Checkout PR
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Check DCO Sign-off
-        id: dco
-        continue-on-error: true
-        run: |
-          BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
-          MISSING=0
-          for sha in $(git rev-list "${BASE_SHA}..${HEAD_SHA}"); do
-            if ! git log -1 --format=%B "$sha" | grep -qE '^Signed-off-by: .+ <.+@.+>$'; then
-              echo "::error::Commit $sha is missing DCO Signed-off-by line"
-              MISSING=1
-            fi
-          done
-          if [ "$MISSING" -ne 0 ]; then
-            echo "status=failed" >> "$GITHUB_OUTPUT"
-            exit 1
-          fi
-          echo "status=passed" >> "$GITHUB_OUTPUT"
 
       - name: Check Clean Formatting (No Em Dashes / Mid Dots)
         id: format
@@ -62,20 +41,34 @@ jobs:
             go vet ./...
             go test ./...
           else
-            echo "go.mod not initialized yet (Phase 1); skipping Go checks."
+            echo "skipped"
+          fi
+
+      - name: Run Frontend Checks (if web/package.json exists)
+        id: web_checks
+        continue-on-error: true
+        run: |
+          if [ -f "web/package.json" ]; then
+            cd web && npm ci && npm run build && npm test
+          else
+            echo "skipped"
           fi
 
       - name: Save PR Check Summary Artifact
         if: always()
         run: |
           mkdir -p pr-report-data
+          GO_STATUS="${{ steps.go_checks.outcome }}"
+          WEB_STATUS="${{ steps.web_checks.outcome }}"
+          if [ ! -f "go.mod" ]; then GO_STATUS="skipped"; fi
+          if [ ! -f "web/package.json" ]; then WEB_STATUS="skipped"; fi
           cat << EOF > pr-report-data/summary.json
           {
             "pr_number": ${{ github.event.pull_request.number }},
             "head_sha": "${{ github.event.pull_request.head.sha }}",
-            "dco": "${{ steps.dco.outcome }}",
             "format": "${{ steps.format.outcome }}",
-            "go_checks": "${{ steps.go_checks.outcome }}"
+            "go_checks": "$GO_STATUS",
+            "web_checks": "$WEB_STATUS"
           }
           EOF
 
@@ -88,5 +81,5 @@ jobs:
           retention-days: 1
 
       - name: Fail if any required check failed
-        if: steps.dco.outcome == 'failure' || steps.format.outcome == 'failure' || steps.go_checks.outcome == 'failure'
+        if: steps.format.outcome == 'failure' || steps.go_checks.outcome == 'failure' || steps.web_checks.outcome == 'failure'
         run: exit 1

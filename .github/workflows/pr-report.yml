@@ -31,11 +31,16 @@ jobs:
             const shortSha = data.head_sha.slice(0, 7);
             const runUrl = `${{ github.event.workflow_run.html_url }}`;
 
-            const icon = (s) => s === 'success' ? 'passed' : (s === 'skipped' ? 'skipped' : 'failed');
-            const allOk = data.dco === 'success' && data.format === 'success' && data.go_checks === 'success';
+            const badge = (s) => {
+              if (s === 'success') return '✅ passed';
+              if (s === 'skipped') return '⏭️ skipped (not initialized yet)';
+              return '❌ failed';
+            };
+            const ok = (s) => s === 'success' || s === 'skipped';
+            const allOk = ok(data.format) && ok(data.go_checks) && ok(data.web_checks);
             const header = allOk
-              ? '### pr-checks: all checks passed'
-              : '### pr-checks: some checks failed';
+              ? '### pr-checks: ✅ all checks passed'
+              : '### pr-checks: ❌ some checks failed';
 
             const body = [
               '<!-- pr-checks-report -->',
@@ -45,17 +50,17 @@ jobs:
               '',
               '| Check | Result |',
               '|---|---|',
-              `| DCO Sign-off (\`git commit -s\`) | ${icon(data.dco)} |`,
-              `| Markdown Clean Format | ${icon(data.format)} |`,
-              `| Go Checks (\`go vet\` / \`go test\`) | ${icon(data.go_checks)} |`,
+              `| Docs & Format Check (no em dashes / mid dots) | ${badge(data.format)} |`,
+              `| Go Checks (\`go vet\` / \`go test\`) | ${badge(data.go_checks)} |`,
+              `| Frontend (\`web/\` build & test) | ${badge(data.web_checks)} |`,
               '',
               '**Next steps**',
               '',
               allOk
                 ? '- Nothing to fix. A maintainer will review the pull request.'
                 : '- Fix the failing check(s) above and push a new commit.',
-              '- Make sure the PR description links the issue with `Closes #N`.',
-              '- See [CONTRIBUTING.md](https://github.com/eOzkahq/AutoDeploy/blob/main/CONTRIBUTING.md) for DCO and workflow details.'
+              '- Make sure the description links the issue with `Closes #N` or `Fixes #N`.',
+              '- See [CONTRIBUTING.md](https://github.com/eOzkahq/AutoDeploy/blob/main/CONTRIBUTING.md) for setup and what a pull request needs.'
             ].join('\n');
 
             const { data: comments } = await github.rest.issues.listComments({

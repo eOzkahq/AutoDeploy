@@ -32,20 +32,11 @@ Direct pushes, force pushes, and deletions on `main` are blocked by branch prote
 
 ---
 
-## 3. Licensing & Developer Certificate of Origin (DCO)
+## 3. Licensing (Apache License 2.0)
 
 - **License:** AutoDeploy is licensed under the **Apache License 2.0** (`LICENSE`).
-- **DCO Sign-Off:** Every commit in every Pull Request **must** include a `Signed-off-by` line certifying that you have the right to submit the work under the project's license:
-
-```bash
-git commit -s -m "docs(community): clarify setup instructions"
-```
-
-Unsigned commits will fail the automated DCO check. To sign off an existing commit:
-
-```bash
-git commit --amend --signoff --no-edit
-```
+- By submitting a Pull Request, you agree that your contributions are licensed under the Apache License 2.0.
+- DCO sign-off (`git commit -s`) is optional and not required to merge.
 
 ---
 
