@@ -8,6 +8,7 @@ import (
 	"syscall"
 
 	"github.com/eOzkahq/AutoDeploy/internal/config"
+	"github.com/eOzkahq/AutoDeploy/internal/security"
 )
 
 func main() {
@@ -17,7 +18,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	logger := newLogger(cfg.LogLevel)
+	logger := security.NewJSONLogger(os.Stdout, cfg.LogLevel, security.NewRedactor())
 	logger.Info("autodeploy control plane starting",
 		"listen_addr", cfg.ListenAddr,
 		"db_driver", cfg.DBDriver,
@@ -29,19 +30,4 @@ func main() {
 
 	<-ctx.Done()
 	logger.Info("autodeploy control plane shutting down")
-}
-
-func newLogger(level string) *slog.Logger {
-	var lvl slog.Level
-	switch level {
-	case "debug":
-		lvl = slog.LevelDebug
-	case "warn":
-		lvl = slog.LevelWarn
-	case "error":
-		lvl = slog.LevelError
-	default:
-		lvl = slog.LevelInfo
-	}
-	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: lvl}))
 }
