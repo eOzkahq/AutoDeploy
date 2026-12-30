@@ -49,7 +49,10 @@ jobs:
 
   dashboard:
     needs: [pr-bot, cla-bot, issue-bot]
-    if: always() && (github.event_name != 'issues' || !contains(github.event.issue.body, '<!-- eozka-maintainer-dashboard -->'))
+    if: >
+      always() &&
+      (github.event_name != 'issues' || !contains(github.event.issue.body, '<!-- eozka-maintainer-dashboard -->')) &&
+      (github.event_name != 'pull_request_review' || github.event.pull_request.head.repo.full_name == github.repository)
     uses: eOzkahq/.github/.github/workflows/eozka-dashboard.yml@main
     secrets:
       EOZKA_BOT_APP_ID: ${{ secrets.EOZKA_BOT_APP_ID }}
